@@ -9,7 +9,7 @@ if not CURRENT_SEA then return end
 local C0 = type(genv.XmasConfig) == "table" and genv.XmasConfig or nil
 pcall(function() if not C0 then C0 = game:GetService("HttpService"):JSONDecode(readfile("Nish/Xmas.json")) end end)
 if type(C0) ~= "table" then C0 = {} end
-local Cfg = { On = C0.On ~= false, Team = C0.Team == "Pirates" and "Pirates" or "Marines", Weapon = C0.Weapon == "Sword" and "Sword" or "Melee", Speed = math.clamp(tonumber(C0.Speed) or 350, 50, 350), Deliver = C0.Deliver ~= false, Boxes = C0.Boxes ~= false, Krampus = C0.Krampus ~= false, CallKr = C0.CallKr ~= false, Swap = C0.Swap ~= false, SwapTurn = C0.SwapTurn == true, Dodge = C0.Dodge ~= false, WindAt = type(C0.WindAt) == "table" and C0.WindAt or nil,
+local Cfg = { On = C0.On ~= false, Team = C0.Team == "Pirates" and "Pirates" or "Marines", Weapon = (C0.Weapon == "Sword" or C0.Weapon == "Gun") and C0.Weapon or "Melee", Speed = math.clamp(tonumber(C0.Speed) or 350, 50, 350), Deliver = C0.Deliver ~= false, Boxes = C0.Boxes ~= false, Krampus = C0.Krampus ~= false, CallKr = C0.CallKr ~= false, Swap = C0.Swap ~= false, SwapTurn = C0.SwapTurn == true, Dodge = C0.Dodge ~= false, WindAt = type(C0.WindAt) == "table" and C0.WindAt or nil,
 	Hook = type(C0.Hook) == "string" and C0.Hook or "", HookOn = C0.HookOn ~= false, Hourly = C0.Hourly ~= false, GiftDo = C0.GiftDo == "Store" and "Store" or "Open", HourDone = type(C0.HourDone) == "string" and C0.HourDone or "", RollEnds = type(C0.RollEnds) == "table" and C0.RollEnds or {}, HookPic = type(C0.HookPic) == "string" and C0.HookPic or "", Boost = C0.Boost == true, KingLate = C0.KingLate == true, HomeAt = type(C0.HomeAt) == "table" and C0.HomeAt or {}, Roll = C0.Roll == true, RollKind = C0.RollKind == "Normal" and "Normal" or "Xmas", FruitM1 = C0.FruitM1 == true, DragonstormFarm = C0.DragonstormFarm == true }
 local TweenLib = (function()
 	local M = {}
@@ -965,10 +965,10 @@ local function equip()
 	local function has(o, tip)
 		for _, t in ipairs(o and o:GetChildren() or {}) do if t:IsA("Tool") and t.ToolTip == tip then return t end end
 	end
-	local want = Cfg.Weapon == "Sword" and "Sword" or "Melee"
+	local want = Cfg.Weapon == "Sword" and "Sword" or Cfg.Weapon == "Gun" and "Gun" or "Melee"
 	if has(c, want) then return end
 	local t = has(bag, want)
-	if not t then
+	if not t and want ~= "Gun" then
 		local other = want == "Sword" and "Melee" or "Sword"
 		if has(c, other) then return end
 		t = has(bag, other)
@@ -983,7 +983,7 @@ local ARMS = { Melee = true, Sword = true, Gun = true, ["Blox Fruit"] = true }
 local function wrongArm()
 	local _, _, c = body()
 	local now = c and c:FindFirstChildOfClass("Tool")
-	local want = Cfg.Weapon == "Sword" and "Sword" or "Melee"
+	local want = Cfg.Weapon == "Sword" and "Sword" or Cfg.Weapon == "Gun" and "Gun" or "Melee"
 	if not now or not ARMS[now.ToolTip] or now.ToolTip == want or now:GetAttribute("OriginalName") then return false end
 	for _, t in ipairs(LP:FindFirstChildOfClass("Backpack") and LP:FindFirstChildOfClass("Backpack"):GetChildren() or {}) do if t:IsA("Tool") and t.ToolTip == want then return true end end
 	return false
@@ -5454,7 +5454,7 @@ do
 	end)
 end
 rowInput("Fly speed", "Speed", 50, 350, function() if not inside() then speed() end end)
-rowDrop("Weapon", "Weapon", { { "Melee", "Melee" }, { "Sword", "Sword" } }, 12, 88)
+rowDrop("Weapon", "Weapon", { { "Melee", "Melee" }, { "Sword", "Sword" }, { "Gun", "Gun" } }, 12, 88)
 rowSwitch("Fruit M1", "FruitM1")
 rowSwitch("Dragonstorm For Farming", "DragonstormFarm")
 rowDrop("Team", "Team", { { "Marines", "Marines" }, { "Pirates", "Pirates" } }, 12, 88)
